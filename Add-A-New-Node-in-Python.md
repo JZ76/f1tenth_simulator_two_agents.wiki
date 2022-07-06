@@ -34,7 +34,9 @@ And `catkin_make`, then `roslaunch f1tenth_simulator_two_agents simulator.launch
 # Do some works
 
 Let's add [a Publisher and Subscriber](https://wiki.ros.org/ROS/Tutorials/WritingPublisherSubscriber%28python%29) to it.  
+
 There are so many topics in the simulator, but the most important two topics are `drive_topic` and `scan_topic`. I guess you want to develop an algorithm that output drive command by processing LiDAR data. Therefore, let's write a publisher for `drive_topic` and a subscriber for `scan_topic`.   
+
 Copy the code below and paste after `rospy.init_node("name", anonymous=True)`.
 
     scan_topic_red = rospy.get_param("~scan_topic_red")
