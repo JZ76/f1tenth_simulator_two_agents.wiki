@@ -75,6 +75,7 @@ So, after the subscriber received a LiDAR data from other node, it will turn the
 ## Publisher
 
 After we get the LiDAR data, it can be used as input of an algorithm. Assuming you already have such an algorithm called `your_algorithm()`, it will output a numpy array, first element is steering angle, second element is speed.  
+
 Copy the code into the `while` loop:
 
     command = your_algorithm(LiDAR_raw_array)
