@@ -46,9 +46,9 @@ Copy the code below and paste after `ros::NodeHandle n = ros::NodeHandle("~");`.
     n.getParam("scan_topic_red", scan_topic_red);
     ros::Subscriber scan_sub_red = n.subscribe(scan_topic_red, 1, &LiDAR_callback);
 
-    std::string drive_topic_red;
-    n.getParam("drive_topic_red", drive_topic_red);
-    ros::Publisher drive_pub_red = n.advertise<ackermann_msgs::AckermannDriveStamped>(drive_topic_red, 10);
+    std::string drive_topic;
+    n.getParam("drive_topic_red", drive_topic);
+    ros::Publisher drive_pub_red = n.advertise<ackermann_msgs::AckermannDriveStamped>(drive_topic, 10);
 
 Don't forget import packages
 
@@ -72,7 +72,7 @@ For the Subscriber, how do we get LiDAR data after subscribed the topic? We can 
 
     }
  
-So, after the subscriber received a LiDAR data from other node, it will turn the data into numpy array. If you want to have a look at the data, using `ROS_INFO_STREAM(i << " " << LiDAR_raw_array[i]);` to print data to the terminal. `ROS_INFO_STREAM()` is very very helpful for debugging.  
+So, after the subscriber received a LiDAR data from other node, it will turn the data into a double type vector. If you want to have a look at the data, using `ROS_INFO_STREAM(i << " " << LiDAR_raw_array[i]);` to print data to the terminal. `ROS_INFO_STREAM()` is very very helpful for debugging.  
 > Sidenote: message type is defined by ROS, and can be passed between C++ and Python, it is language independent.
 
 ## Publisher
@@ -115,9 +115,9 @@ Because your algorithm is in the loop, it will constantly output driving command
         n.getParam("scan_topic_red", scan_topic_red);
         ros::Subscriber scan_sub_red = n.subscribe(scan_topic_red, 1, &LiDAR_callback);
 
-        std::string drive_topic_red;
-        n.getParam("drive_topic_red", drive_topic_red);
-        ros::Publisher drive_pub_red = n.advertise<ackermann_msgs::AckermannDriveStamped>(drive_topic_red, 10);
+        std::string drive_topic;
+        n.getParam("drive_topic_red", drive_topic);
+        ros::Publisher drive_pub_red = n.advertise<ackermann_msgs::AckermannDriveStamped>(drive_topic, 10);
 
         while (ros::ok()){
             // do something
@@ -135,6 +135,8 @@ Because your algorithm is in the loop, it will constantly output driving command
         return 0;
     }
 
+> In this while loop, the working frequency is as fast as possible, but the simulator is working at a certain frequency (200FPS as default). So, you may want to control how fast the while loop can run. For simplifying the example I didn't put code here, you can have a look at the `ros::Rate loop_rate(10);` in [this tutorial](https://wiki.ros.org/ROS/Tutorials/WritingPublisherSubscriber%28c%2B%2B%29).     
+
 # Almost there
 
 There are two problem with the current version, 
@@ -151,6 +153,6 @@ Second, in `joy_callback()` or/and `key_callback()`, add a new if_else statement
 
 3. Open `node/mux.cpp` file. All you need to do is add a new `Channel` in the bottom of `Mux()` constructor. The `new_drive_topic` is your node topic and the `drive_topic_colour` is either `drive_topic_blue` or `drive_topic_red`.
 
-4. Finally, in your new node file, change argument in `rospy.get_param("~drive_topic_red")` to your node topic, so that the mux node can hear from you.
+4. Finally, in your new node file, change argument in `n.getParam("your_node_topic", drive_topic);` to your node topic, so that the mux node can hear from you.
 
 Till now, you have created a totally new node, you can control it by pressing key or button.
