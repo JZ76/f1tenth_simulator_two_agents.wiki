@@ -1,0 +1,7 @@
+# `Jumpback` while the simulator running
+
+Open `Settings` on Ubuntu, and click `Date & Time`, turn off `Automatic Date & Time`.
+
+# `SIGKILL -6` when the simulator starting
+
+Delete `f1tenth_simulator_two_agents` dictionary in `/catkin_ws/build/`, and `catkin_make` again.
