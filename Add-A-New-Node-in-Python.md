@@ -126,6 +126,8 @@ Because your algorithm is in the loop, it will constantly output driving command
             ack_msg.drive.speed = command[1]
             drive_pub_red.publish(ack_msg)
 
+> In this while loop, the working frequency is as fast as possible, but the simulator is working at a certain frequency (200FPS as default). So, you may want to control how fast the while loop can run. For simplifying the example I didn't put code here, you can have a look at the `rate = rospy.Rate(10)` in [this tutorial](https://wiki.ros.org/ROS/Tutorials/WritingPublisherSubscriber%28python%29).  
+
 # Almost there
 
 There are two problem with the current version, 
@@ -142,6 +144,6 @@ Second, in `joy_callback()` or/and `key_callback()`, add a new if_else statement
 
 3. Open `node/mux.cpp` file. All you need to do is add a new `Channel` in the bottom of `Mux()` constructor. The `new_drive_topic` is your node topic and the `drive_topic_colour` is either `drive_topic_blue` or `drive_topic_red`.
 
-4. Finally, in your new node file, change argument in `rospy.get_param("~drive_topic_red")` to your node topic, so that the mux node can hear from you.
+4. Finally, in your new node file, change argument in `rospy.get_param("~your_node_topic")` to your node topic, so that the mux node can hear from you.
 
 Till now, you have created a totally new node, you can control it by pressing key or button.
