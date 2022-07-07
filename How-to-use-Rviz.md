@@ -14,4 +14,17 @@ After the simulator is launched, you should see Rviz interface as below. There i
 
 # `Displays` panel
 
+- You can select/unselect an element to enable/disable visualisation.  
+- You can expand an element to see more details. You can edit some of them, for example, you can change `Color` and `Size` of LiDAR data.
 
+<img src="https://user-images.githubusercontent.com/6621970/177791785-9110bbee-00e8-40c6-909d-662322f27650.png" width="400" height="500">
+
+- If you have created a new Marker and want to display it, you can click `Add` button at the bottom of `Displays` panel, and click `By topic`. If your implementation is correct, you should see your topic listed here, click your topic, and click `OK`. You should see your new `Marker` shown in the world.  
+
+<img width="450" src="https://user-images.githubusercontent.com/6621970/177793334-d0c6b351-a04f-46d2-8b83-e86bf3cf5b38.png">
+
+- If something wrong, there will be a red/yellow warning sign on that element.  
+
+# Toolbar
+
+- The only thing you need to know is click `File` and click `Save Config` to save current configuration into `launch/simulator.rviz` file.   
