@@ -2,28 +2,31 @@
 
 > I would recommend that put all [nodes](https://wiki.ros.org/ROS/Tutorials/UnderstandingNodes) files in `/node` dictionary, due to that we already implemented for loops in `CMakeLists.txt` file where it can compile and install nodes automatically. 
 
-Create a new file end with .py in the node dictionary, and give it a name you like.  
+Create a new file end with .cpp in the node dictionary, and give it a name you like.  
 Copy the code below into it.  
 
-    #!/usr/bin/env python
-    import rospy
+    #include <ros/ros.h>
 
-    if __name__ == '__main__':
-        rospy.init_node("name", anonymous=True)
+    int main(int argc, char ** argv) {
+        ros::init(argc, argv, "node_name");
+        ros::NodeHandle n = ros::NodeHandle("~");
 
-        while not rospy.is_shutdown():
-            # do something
+        while (ros::ok()){
+            ros::spinOnce();
+            // do something
+        }
+        // or simply say
+        // ros::spin();
+        return 0;
+    }
 
-        # or simply say
-        # rospy.spin()
-
-If you want the node keep doing something in the spin loop after launched, you can use `while not rospy.is_shutdown():` and put your code in it. Otherwise, you can use `rospy.spin()`
+If you want the node keep doing something in the spin loop after launched, you can use `while (ros::ok()){}` and put your code in it. Otherwise, you can use `ros::spin();`
 
 # Launch it
 
 Open `/launch/simulator.launch` file, copy the code below to the bottom of the file, change the file name `node_name` to yours
 
-    <node pkg="f1tenth_simulator_two_agents" name="node_name" type="node_name.py" output="screen">
+    <node pkg="f1tenth_simulator_two_agents" name="node_name" type="node_name" output="screen">
       <rosparam command="load" file="$(find f1tenth_simulator_two_agents)/$(arg parameters_file)"/>
     </node>
 
@@ -33,103 +36,109 @@ And `catkin_make`, then `roslaunch f1tenth_simulator_two_agents simulator.launch
 
 # Do some works
 
-Let's add [a Publisher and Subscriber](https://wiki.ros.org/ROS/Tutorials/WritingPublisherSubscriber%28python%29) to it.  
+Let's add [a Publisher and Subscriber](https://wiki.ros.org/ROS/Tutorials/WritingPublisherSubscriber%28c%2B%2B%29) to it.  
 
 There are so many topics in the simulator, but the most important two topics are `drive_topic` and `scan_topic`. I guess you want to develop an algorithm that output drive command by processing LiDAR data. Therefore, let's write a publisher for `drive_topic` and a subscriber for `scan_topic`.   
 
-Copy the code below and paste after `rospy.init_node("name", anonymous=True)`.
+Copy the code below and paste after `ros::NodeHandle n = ros::NodeHandle("~");`.
 
-    scan_topic_red = rospy.get_param("~scan_topic_red")
-    rospy.Subscriber(scan_topic_red, LaserScan)
+    std::string scan_topic_red;
+    n.getParam("scan_topic_red", scan_topic_red);
+    ros::Subscriber scan_sub_red = n.subscribe(scan_topic_red, 1, &LiDAR_callback);
 
-    drive_topic = rospy.get_param("~drive_topic_red")
-    drive_pub_red = rospy.Publisher(drive_topic, AckermannDriveStamped, queue_size=10)
+    std::string drive_topic_red;
+    n.getParam("drive_topic_red", drive_topic_red);
+    ros::Publisher drive_pub_red = n.advertise<ackermann_msgs::AckermannDriveStamped>(drive_topic_red, 10);
 
 Don't forget import packages
 
-    from sensor_msgs.msg import LaserScan
-    from ackermann_msgs.msg import AckermannDriveStamped
+    #include <sensor_msgs/LaserScan.h>
+    #include <ackermann_msgs/AckermannDriveStamped.h>
 
 Usually an autonomous algorithm will be tested on the red car, so, I used red car's topic as example here.  
 
 ## Subscriber
 
-For the Subscriber, how do we get LiDAR data after subscribed the topic? We can write a callback function which can automatically process a message once received a message. Copy the code and put it before `if __name__ == '__main__':`    
+For the Subscriber, how do we get LiDAR data after subscribed the topic? We can write a callback function which can automatically process a message once received a message. Copy the code and put it before `int main(int argc, char ** argv){}`    
 
-    import numpy as np
+    std::vector<double> LiDAR_raw_array = std::vector<double>(1081);
 
-    LiDAR_raw_array = []
+    void LiDAR_callback(const sensor_msgs::LaserScan & msg){
+        std::vector<float> scan = msg.ranges;
+        for (size_t i = 0; i < scan.size(); i++) {
+            LiDAR_raw_array[i] = scan[i];
+    //      ROS_INFO_STREAM(i << " " << LiDAR_raw_array[i]);
+        }
 
-    def LiDAR_callback(data):
-        global LiDAR_raw_array
-
-        LiDAR_raw_array = data.ranges
-        LiDAR_raw_array = np.asarray(LiDAR_raw_array)
-        LiDAR_raw_array = np.reshape(LiDAR_raw_array, (1,-1))
-        # rospy.loginfo(LiDAR_raw_array)
-
-And put the `LiDAR_callback()` in the Subscriber: `rospy.Subscriber(scan_topic_red, LaserScan, LiDAR_callback)`  
-So, after the subscriber received a LiDAR data from other node, it will turn the data into numpy array. If you want to have a look at the data, using `rospy.loginfo(LiDAR_raw_array)` to print data to the terminal. `rospy.loginfo()` is very very helpful for debugging.  
+    }
+ 
+So, after the subscriber received a LiDAR data from other node, it will turn the data into numpy array. If you want to have a look at the data, using `ROS_INFO_STREAM(i << " " << LiDAR_raw_array[i]);` to print data to the terminal. `ROS_INFO_STREAM()` is very very helpful for debugging.  
 > Sidenote: message type is defined by ROS, and can be passed between C++ and Python, it is language independent.
 
 ## Publisher
 
-After we get the LiDAR data, it can be used as input of an algorithm. Assuming you already have such an algorithm called `your_algorithm()`, it will output a numpy array, first element is steering angle, second element is speed.  
+After we get the LiDAR data, it can be used as input of an algorithm. Assuming you already have such an algorithm called `your_algorithm()`, it will output a vector, first element is steering angle, second element is speed.  
 
 Copy the code into the `while` loop:
 
-    command = your_algorithm(LiDAR_raw_array)
+    std::vector<double> command = your_algorithm(LiDAR_raw_array);
         
-    ack_msg = AckermannDriveStamped()
-    ack_msg.header.stamp = rospy.Time.now()
-    ack_msg.drive.steering_angle = command[0]
-    ack_msg.drive.speed = command[1]
-    drive_pub_red.publish(ack_msg)
+    ackermann_msgs::AckermannDriveStamped drive_st_msg;
+    drive_st_msg.header.stamp = ros::Time::now();
+    drive_st_msg.drive.steering_angle = command[0];
+    drive_st_msg.drive.speed = command[1];
+    drive_pub_red.publish(drive_st_msg);
 
 Because your algorithm is in the loop, it will constantly output driving command, and the publisher will publish it to the topic. Well done! Let's have a review of the node:  
 
-    #!/usr/bin/env python3
+    #include <ros/ros.h>
 
-    import rospy
-    from sensor_msgs.msg import LaserScan
-    from ackermann_msgs.msg import AckermannDriveStamped
-    import numpy as np
+    #include <sensor_msgs/LaserScan.h>
+    #include <ackermann_msgs/AckermannDriveStamped.h>
 
+    std::vector<double> LiDAR_raw_array = std::vector<double>(1081);
 
-    LiDAR_raw_array = []
-
-
-    def LiDAR_callback(data):
-        global LiDAR_raw_array
-
-        LiDAR_raw_array = data.ranges
-        LiDAR_raw_array = np.asarray(LiDAR_raw_array)
-        LiDAR_raw_array = np.reshape(LiDAR_raw_array, (1,-1))
-        # rospy.loginfo(LiDAR_raw_array)
-
-
-    if __name__ == '__main__':
-        rospy.init_node("name", anonymous=True)
-
-        scan_topic_red = rospy.get_param("~scan_topic_red")
-        rospy.Subscriber(scan_topic_red, LaserScan, LiDAR_callback)
-
-        drive_topic = rospy.get_param("~drive_topic_red")
-        drive_pub_red = rospy.Publisher(drive_topic, AckermannDriveStamped, queue_size=10)
+    void LiDAR_callback(const sensor_msgs::LaserScan & msg){
+        std::vector<float> scan = msg.ranges;
     
-        while not rospy.is_shutdown():
-            command = your_algorithm(LiDAR_raw_array)
+        for (size_t i = 0; i < scan.size(); i++) {
+            LiDAR_raw_array[i] = scan[i];
+            // ROS_INFO_STREAM(i << " " << LiDAR_raw_array[i]);
+        }
+    }
+
+    int main(int argc, char ** argv) {
+        ros::init(argc, argv, "node_name");
+        ros::NodeHandle n = ros::NodeHandle("~");
+
+        std::string scan_topic_red;
+        n.getParam("scan_topic_red", scan_topic_red);
+        ros::Subscriber scan_sub_red = n.subscribe(scan_topic_red, 1, &LiDAR_callback);
+
+        std::string drive_topic_red;
+        n.getParam("drive_topic_red", drive_topic_red);
+        ros::Publisher drive_pub_red = n.advertise<ackermann_msgs::AckermannDriveStamped>(drive_topic_red, 10);
+
+        while (ros::ok()){
+            // do something
+            ros::spinOnce();
+
+            std::vector<double> command = your_algorithm(LiDAR_raw_array);
         
-            ack_msg = AckermannDriveStamped()
-            ack_msg.header.stamp = rospy.Time.now()
-            ack_msg.drive.steering_angle = command[0]
-            ack_msg.drive.speed = command[1]
-            drive_pub_red.publish(ack_msg)
+            ackermann_msgs::AckermannDriveStamped drive_st_msg;
+            drive_st_msg.header.stamp = ros::Time::now();
+            drive_st_msg.drive.steering_angle = command[0];
+            drive_st_msg.drive.speed = command[1];
+            drive_pub_red.publish(drive_st_msg);
+        }
+    
+        return 0;
+    }
 
 # Almost there
 
 There are two problem with the current version, 
-- Due to all the nodes are running asynchronously, this node may start earlier than a node that publishing LiDAR data, which means `your_algorithm` will get an empty array. You can add some null pointer checking code in your algorithm, or add this code before the `while` loop: `rospy.wait_for_message(scan_topic_red, LaserScan)`.   
+- Due to all the nodes are running asynchronously, this node may start earlier than a node that publishing LiDAR data, which means `your_algorithm` will get an empty array. You can add some null pointer checking code in your algorithm, or add this code before the `while` loop: `ros::topic::waitForMessage<sensor_msgs::LaserScan>(scan_topic_red);`.   
 
 - The second problem is that probably you don't want your algorithm constantly driving the car, there should be a switch that controlling  which algorithm can drive the car.  
 
