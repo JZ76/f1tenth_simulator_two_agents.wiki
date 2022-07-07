@@ -27,4 +27,4 @@ After the simulator is launched, you should see Rviz interface as below. There i
 
 # Toolbar
 
-- The only thing you need to know is click `File` and click `Save Config` to save current configuration into `launch/simulator.rviz` file.   
+- The only thing you need to know is click `File` and click `Save Config`, it will save current configuration into `launch/simulator.rviz` file.   
