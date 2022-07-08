@@ -23,4 +23,13 @@ You can safely delete every line that related to `reference_line_x_y_theta` or `
 
 # tweak parameters of MPC  
 
-After you have given a goal to the MPC repeatedly, you can open the simulator and press `G` key or `up` button to start MPC algorithm. You may find the behaviour is not what you expected. 
+After you have given a goal to the MPC repeatedly, you can open the simulator and press `G` key or `up` button to start MPC algorithm. You may find the behaviour is not what you expected. The behaviour of MPC is controlled by some parameters:  
+
+- `N`: How many predicted waypoints between current position and goal position.
+- `Qf_dy`: the cost value for car state, corresponding to the elements in car state, [0: x, 1: y, 2: theta, 3: velocity x, 4: velocity y, 5: angular_velocity]. If you increase the corresponding number in `Qf_dy`, for example, increasing first two numbers, means position x and y of waypoint becomes more important, the MPC will try to strictly follow the waypoints.  
+- `bu`: Boundary of driving command. The output from MPC will not exceed this value. Sometimes you need to give higher boundary.   
+- `bias_index`: Indicated how far from goal position. Your goal shouldn't too far from current position, because MPC cannot avoid obstacles, if the goal is far from the car, MPC will assume there is no obstacle between goal and car, thus, very easy to hit the racetrack.
+
+It will take sometime to find a best combination.   
+
+![2022-05-31 10 39 47](https://user-images.githubusercontent.com/6621970/178051903-37796636-405a-4771-b599-ef530db06ba4.gif)
