@@ -11,3 +11,5 @@ Open `node/ML_overtaking_red.py` file, there are three places you can modify:
 By default, the algorithm is applied to red car, and press `U` key or `left` button on a controller to start the algorithm. 
 
 If you would like to know how to create those models, please see [here](https://github.com/JZ76/Training-Overtaking-Algorithm).
+
+![](https://user-images.githubusercontent.com/6621970/176659102-7a56f1a0-d849-4b13-9b5c-ddbde6702443.gif)
