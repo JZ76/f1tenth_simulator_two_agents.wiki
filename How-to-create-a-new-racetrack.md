@@ -1,4 +1,4 @@
-> Beside the existing maps in `maps/` dictionary, there is [a repository](https://github.com/f1tenth/f1tenth_racetracks) contains a lot of map you can use.
+> Apart from the existing maps in `maps/` dictionary, there is [a repository](https://github.com/f1tenth/f1tenth_racetracks) contains a lot of map you can use.
 
 Create a new png file, using Gray colour space. Starting with a whole black image, set colour of brush to white, and draw a racetrack. White colour indicates a pixel is free space. Save your racetrack, and copy to `maps/` dictionary. Create a new yaml file, with same name to your racetrack.  
 
