@@ -9,3 +9,7 @@ Delete `f1tenth_simulator_two_agents` dictionary in `/catkin_ws/build/`, and `ca
 ### Topic name must start with "/", frame name must not start with "/"
 
 ### Don't put any unrelated files in `node/` dictionary
+
+### If you cannot load the model
+
+try to use the .h5 version
